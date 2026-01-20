@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evan的语法特训：50+主语增强版</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #f72585;
+            --bg: #f8f9fa;
+            --text: #2b2d42;
+            --correct: #2a9d8f;
+            --wrong: #e63946;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+            min-height: 700px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- 1. 规则书样式 --- */
+        #rulePage { padding: 40px; overflow-y: auto; }
+        .rule-title-main { text-align: center; font-size: 28px; margin-bottom: 30px; color: #333; font-weight: bold; }
+        .rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .rule-card { border: 2px solid #ccc; border-radius: 15px; padding: 20px; transition: transform 0.2s; background: #fff; }
+        .rule-card:hover { transform: translateY(-5px); }
+        
+        .rc-1 { background: #eef6ff; border-color: #a0c4ff; }
+        .rc-2 { background: #fff0f5; border-color: #ffc8dd; }
+        .rc-3 { background: #e0faff; border-color: #9bf6ff; }
+        .rc-4 { background: #ffffeb; border-color: #fdffb6; }
+        .rc-5 { background: #f2f0ff; border-color: #bdb2ff; }
+
+        .rc-header { font-weight: bold; font-size: 18px; margin-bottom: 10px; border-bottom: 2px solid rgba(0,0,0,0.05); padding-bottom: 5px; }
+        .rc-desc { font-size: 14px; line-height: 1.5; color: #555; min-height: 60px; }
+        .rc-ex { background: rgba(255,255,255,0.6); padding: 10px; border-radius: 8px; font-family: monospace; font-size: 15px; margin-top: 10px; }
+        .highlight { color: #d00000; font-weight: bold; }
+
+        .start-btn { display: block; width: 60%; margin: 0 auto; background: var(--primary); color: white; font-size: 22px; padding: 15px; border-radius: 50px; border: none; cursor: pointer; transition: transform 0.2s; box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3); }
+        .start-btn:hover { transform: scale(1.05); }
+
+        /* --- 2. 游戏区域样式 --- */
+        #gamePage { display: none; padding: 30px; flex-direction: column; height: 100%; }
+        
+        .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #eee; }
+        .phase-badge { background: var(--primary); color: white; padding: 6px 18px; border-radius: 20px; font-weight: bold; }
+        .phase-badge.review { background: var(--accent); animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity:1; } 50% { opacity:0.8; } 100% { opacity:1; } }
+
+        .question-area { text-align: center; margin-bottom: 30px; }
+        .subject-box { font-size: 36px; font-weight: bold; color: var(--primary); display: inline-block; border-bottom: 4px solid var(--primary); padding: 0 10px; margin-bottom: 15px; }
+        .subject-box.trap { color: var(--accent); border-color: var(--accent); }
+        .verb-box { font-size: 56px; font-weight: bold; color: #333; margin: 10px 0; }
+        .cn-box { font-size: 20px; color: #888; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 650px; margin: 0 auto; }
+        .opt-btn { background: white; border: 2px solid #ddd; border-radius: 12px; padding: 20px; font-size: 24px; font-weight: bold; color: #444; cursor: pointer; transition: all 0.1s; position: relative; }
+        .opt-btn:hover { background: #f0f7ff; border-color: var(--primary); }
+        .opt-btn:active { transform: scale(0.98); }
+
+        /* 动画与反馈 */
+        .correct-anim { background: var(--correct) !important; color: white !important; border-color: var(--correct) !important; }
+        .wrong-anim { background: var(--wrong) !important; color: white !important; border-color: var(--wrong) !important; }
+
+        #correctToast { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); background: rgba(42, 157, 143, 0.95); color: white; padding: 25px 50px; border-radius: 20px; font-size: 36px; font-weight: bold; display: none; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popUp 0.3s; }
+        @keyframes popUp { from { transform: translate(-50%, -40%) scale(0.5); opacity:0; } to { transform: translate(-50%, -50%) scale(1); opacity:1; } }
+
+        #errorModal { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.98); z-index: 50; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+        .err-title { font-size: 32px; color: var(--wrong); font-weight: bold; margin-bottom: 15px; }
+        .err-detail { font-size: 18px; color: #555; line-height: 1.6; max-width: 600px; margin-bottom: 30px; }
+        .continue-btn { background: var(--text); color: white; border: none; padding: 12px 35px; font-size: 18px; border-radius: 50px; cursor: pointer; }
+
+        /* 3. 结算界面 */
+        #resultPage { display: none; text-align: center; padding: 50px; }
+        .score-big { font-size: 80px; color: var(--primary); font-weight: bold; margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- 1. 规则书 -->
+    <div id="rulePage">
+        <div class="rule-title-main">📘 完整变身规则书 (第三人称单数)</div>
+        <div class="rule-grid">
+            <div class="rule-card rc-1">
+                <div class="rc-header" style="color:#0077b6">规则一：普通变身</div>
+                <div class="rc-desc">直接加 <strong>s</strong>。</div>
+                <div class="rc-ex">Walk ➡ Walk<span class="highlight">s</span></div>
+            </div>
+            <div class="rule-card rc-2">
+                <div class="rc-header" style="color:#e63946">规则二：咝咝声 + O</div>
+                <div class="rc-desc">以 <strong>s, x, ch, sh, o</strong> 结尾，加 <strong>es</strong>。</div>
+                <div class="rc-ex">Watch ➡ Watch<span class="highlight">es</span></div>
+            </div>
+            <div class="rule-card rc-3">
+                <div class="rc-header" style="color:#0096c7">规则三：辅音 + Y</div>
+                <div class="rc-desc">Y是胆小鬼，看到s就跑。<strong>变 i 加 es</strong>。</div>
+                <div class="rc-ex">Fly ➡ Fl<span class="highlight">ies</span></div>
+            </div>
+            <div class="rule-card rc-4">
+                <div class="rc-header" style="color:#ffb703">规则四：元音 + Y</div>
+                <div class="rc-desc">Y有保镖(a,e,i,o,u)，<strong>直接加 s</strong>。</div>
+                <div class="rc-ex">Play ➡ Play<span class="highlight">s</span></div>
+            </div>
+            <div class="rule-card rc-5">
+                <div class="rc-header" style="color:#7209b7">规则五：特殊词</div>
+                <div class="rc-desc">Have ➡ <span class="highlight">Has</span></div>
+            </div>
+        </div>
+        <button class="start-btn" onclick="startGame()">我是Evan，开始挑战！🚀</button>
+    </div>
+
+    <!-- 2. 游戏界面 -->
+    <div id="gamePage">
+        <div class="game-header">
+            <div id="phaseBadge" class="phase-badge">🔥 挑战阶段</div>
+            <div style="font-size:18px;">得分: <strong id="scoreVal">0</strong></div>
+        </div>
+        <div class="question-area">
+            <p style="color:#888; margin:0;">如果主角是...</p>
+            <div id="subBox" class="subject-box">He</div>
+            <p style="color:#888; margin:10px 0 0;">动作是...</p>
+            <div id="verbBox" class="verb-box">Play</div>
+            <div id="cnBox" class="cn-box">玩</div>
+        </div>
+        <div id="optionsGrid" class="options-grid"></div>
+    </div>
+
+    <!-- 提示与反馈 -->
+    <div id="correctToast">✅ 太棒了！</div>
+    <div id="errorModal">
+        <div style="font-size:50px; margin-bottom:10px;">🤔</div>
+        <div class="err-title">哎呀，不对哦</div>
+        <div id="errDetail" class="err-detail"></div>
+        <button class="continue-btn" onclick="nextQuestion()">明白了，继续 ➡</button>
+    </div>
+
+    <!-- 3. 结算界面 -->
+    <div id="resultPage">
+        <h1 style="color:var(--primary);">🏆 挑战完成！</h1>
+        <p style="font-size:20px; color:#666;">Evan 的最终得分</p>
+        <div class="score-big" id="finalScore">0</div>
+        <div id="finalMsg" style="font-size:20px; margin-bottom:30px;"></div>
+        <button class="start-btn" onclick="location.reload()">换一批词再玩 🔄</button>
+    </div>
+
+</div>
+
+<script>
+    // --- 300+ 核心词库 ---
+    // t: 1=s, 2=es, 3=y->ies, 4=y->s, 5=has
+    const verbs = [
+        // 规则 2: ES 组
+        {w:"watch",m:"观看",t:2}, {w:"wash",m:"洗",t:2}, {w:"go",m:"去",t:2}, {w:"do",m:"做",t:2}, 
+        {w:"fix",m:"修理",t:2}, {w:"mix",m:"混合",t:2}, {w:"kiss",m:"亲吻",t:2}, {w:"miss",m:"想念/错过",t:2},
+        {w:"pass",m:"通过",t:2}, {w:"guess",m:"猜",t:2}, {w:"teach",m:"教",t:2}, {w:"catch",m:"抓住",t:2},
+        {w:"brush",m:"刷",t:2}, {w:"push",m:"推",t:2}, {w:"finish",m:"完成",t:2}, {w:"touch",m:"触摸",t:2},
+        {w:"search",m:"搜索",t:2}, {w:"reach",m:"到达",t:2}, {w:"match",m:"匹配",t:2}, {w:"crash",m:"撞碎",t:2},
+        {w:"box",m:"拳击/装箱",t:2}, {w:"relax",m:"放松",t:2}, {w:"tax",m:"征税",t:2}, {w:"cross",m:"穿过",t:2},
+        {w:"dress",m:"穿衣",t:2}, {w:"press",m:"按",t:2}, {w:"discuss",m:"讨论",t:2}, {w:"rush",m:"冲",t:2},
+
+        // 规则 3: 辅音+Y (变IES)
+        {w:"fly",m:"飞",t:3}, {w:"cry",m:"哭",t:3}, {w:"study",m:"学习",t:3}, {w:"try",m:"尝试",t:3},
+        {w:"dry",m:"弄干",t:3}, {w:"fry",m:"油炸",t:3}, {w:"carry",m:"搬运",t:3}, {w:"worry",m:"担心",t:3},
+        {w:"hurry",m:"匆忙",t:3}, {w:"copy",m:"复制",t:3}, {w:"marry",m:"结婚",t:3}, {w:"bury",m:"埋葬",t:3},
+        {w:"empty",m:"倒空",t:3}, {w:"tidy",m:"整理",t:3}, {w:"reply",m:"回复",t:3}, {w:"apply",m:"申请",t:3},
+        {w:"supply",m:"供应",t:3}, {w:"deny",m:"否认",t:3}, {w:"rely",m:"依赖",t:3}, {w:"pity",m:"同情",t:3},
+
+        // 规则 4: 元音+Y (直接+S)
+        {w:"play",m:"玩",t:4}, {w:"say",m:"说",t:4}, {w:"buy",m:"买",t:4}, {w:"pay",m:"支付",t:4},
+        {w:"stay",m:"停留",t:4}, {w:"enjoy",m:"享受",t:4}, {w:"lay",m:"放置",t:4}, {w:"obey",m:"遵守",t:4},
+        {w:"pray",m:"祈祷",t:4}, {w:"destroy",m:"破坏",t:4}, {w:"display",m:"展示",t:4},
+
+        // 规则 5: 特殊词
+        {w:"have",m:"有",t:5},
+
+        // 规则 1: 普通 + S (海量基础词)
+        {w:"like",m:"喜欢",t:1}, {w:"love",m:"爱",t:1}, {w:"hate",m:"讨厌",t:1}, {w:"want",m:"想要",t:1},
+        {w:"need",m:"需要",t:1}, {w:"know",m:"知道",t:1}, {w:"think",m:"思考/认为",t:1}, {w:"hope",m:"希望",t:1},
+        {w:"run",m:"跑",t:1}, {w:"walk",m:"走",t:1}, {w:"jump",m:"跳",t:1}, {w:"sit",m:"坐",t:1},
+        {w:"stand",m:"站",t:1}, {w:"sleep",m:"睡觉",t:1}, {w:"eat",m:"吃",t:1}, {w:"drink",m:"喝",t:1},
+        {w:"read",m:"阅读",t:1}, {w:"write",m:"写",t:1}, {w:"listen",m:"听",t:1}, {w:"speak",m:"说(语言)",t:1},
+        {w:"talk",m:"谈话",t:1}, {w:"look",m:"看",t:1}, {w:"see",m:"看见",t:1}, {w:"hear",m:"听见",t:1},
+        {w:"smell",m:"闻",t:1}, {w:"feel",m:"感觉",t:1}, {w:"cook",m:"做饭",t:1}, {w:"clean",m:"打扫",t:1},
+        {w:"open",m:"打开",t:1}, {w:"close",m:"关闭",t:1}, {w:"help",m:"帮助",t:1}, {w:"work",m:"工作",t:1},
+        {w:"call",m:"打电话/叫",t:1}, {w:"ask",m:"问",t:1}, {w:"answer",m:"回答",t:1}, {w:"start",m:"开始",t:1},
+        {w:"end",m:"结束",t:1}, {w:"stop",m:"停止",t:1}, {w:"move",m:"移动",t:1}, {w:"live",m:"居住",t:1},
+        {w:"give",m:"给",t:1}, {w:"take",m:"拿/带",t:1}, {w:"make",m:"制作",t:1}, {w:"use",m:"使用",t:1},
+        {w:"find",m:"发现",t:1}, {w:"lose",m:"丢失",t:1}, {w:"put",m:"放",t:1}, {w:"cut",m:"切",t:1},
+        {w:"keep",m:"保持",t:1}, {w:"let",m:"让",t:1}, {w:"begin",m:"开始",t:1}, {w:"bring",m:"带来",t:1},
+        {w:"hold",m:"握住",t:1}, {w:"show",m:"展示",t:1}, {w:"mean",m:"意味着",t:1}, {w:"believe",m:"相信",t:1},
+        {w:"happen",m:"发生",t:1}, {w:"create",m:"创造",t:1}, {w:"build",m:"建造",t:1}, {w:"break",m:"打破",t:1},
+        {w:"spend",m:"花费",t:1}, {w:"grow",m:"生长",t:1}, {w:"draw",m:"画",t:1}, {w:"send",m:"发送",t:1},
+        {w:"fall",m:"掉落",t:1}, {w:"wear",m:"穿",t:1}, {w:"choose",m:"选择",t:1}, {w:"understand",m:"理解",t:1},
+        {w:"remember",m:"记得",t:1}, {w:"forget",m:"忘记",t:1}, {w:"win",m:"赢",t:1}, {w:"change",m:"改变",t:1},
+        {w:"visit",m:"拜访",t:1}, {w:"wait",m:"等待",t:1}, {w:"drive",m:"驾驶",t:1}, {w:"ride",m:"骑",t:1},
+        {w:"climb",m:"爬",t:1}, {w:"swim",m:"游泳",t:1}, {w:"sing",m:"唱",t:1}, {w:"dance",m:"跳舞",t:1},
+        {w:"paint",m:"绘画",t:1}, {w:"color",m:"涂色",t:1}, {w:"count",m:"数数",t:1}, {w:"spell",m:"拼写",t:1},
+        {w:"learn",m:"学习",t:1}, {w:"meet",m:"遇见",t:1}, {w:"feed",m:"喂养",t:1}
+    ];
+
+    // === 50个 主语库 (单数 vs 陷阱) ===
+    const subjects = [
+        // --- 1. 明确的单数 (Type: sing) ---
+        { w: "He", type: "sing", tip: "他 (单数)" },
+        { w: "She", type: "sing", tip: "她 (单数)" },
+        { w: "It", type: "sing", tip: "它 (单数)" },
+        { w: "Evan", type: "sing", tip: "Evan (你自己，一个人)" },
+        { w: "China", type: "sing", tip: "中国 (一个国家)" },
+        { w: "My dad", type: "sing", tip: "爸爸 (一个人)" },
+        { w: "My mother", type: "sing", tip: "妈妈 (一个人)" },
+        { w: "The teacher", type: "sing", tip: "老师 (一个人)" },
+        { w: "The dog", type: "sing", tip: "那只狗 (一只)" },
+        { w: "A cat", type: "sing", tip: "一只猫 (单数)" },
+        { w: "Tom", type: "sing", tip: "Tom (名字，一个人)" },
+        { w: "Lucy", type: "sing", tip: "Lucy (名字，一个人)" },
+        { w: "The robot", type: "sing", tip: "那个机器人 (单数)" },
+        { w: "My friend", type: "sing", tip: "我的朋友 (一个人)" },
+        { w: "The sun", type: "sing", tip: "太阳 (只有一个)" },
+        { w: "The moon", type: "sing", tip: "月亮 (只有一个)" },
+        { w: "Mr. Li", type: "sing", tip: "李先生 (一个人)" },
+        { w: "Miss Wang", type: "sing", tip: "王女士 (一个人)" },
+        { w: "That bird", type: "sing", tip: "那只鸟 (单数)" },
+        { w: "Everyone", type: "sing", tip: "每个人 (语法上是单数！)" }, // 难点
+        { w: "My brother", type: "sing", tip: "我的哥哥/弟弟 (一个人)" },
+        { w: "Her sister", type: "sing", tip: "她的姐妹 (一个人)" },
+        { w: "The doctor", type: "sing", tip: "医生 (一个人)" },
+        { w: "The bus", type: "sing", tip: "那辆公交车 (单数)" },
+        { w: "The student", type: "sing", tip: "那个学生 (单数)" },
+        { w: "An apple", type: "sing", tip: "一个苹果 (单数)" },
+        { w: "The king", type: "sing", tip: "国王 (单数)" },
+
+        // --- 2. 陷阱：复数/I/You (Type: pl) ---
+        { w: "I", type: "pl", tip: "我 (第一人称，不变!)" },
+        { w: "You", type: "pl", tip: "你 (第二人称，不变!)" },
+        { w: "We", type: "pl", tip: "我们 (复数，不变!)" },
+        { w: "They", type: "pl", tip: "他们 (复数，不变!)" },
+        { w: "The boys", type: "pl", tip: "男孩们 (复数)" },
+        { w: "The girls", type: "pl", tip: "女孩们 (复数)" },
+        { w: "My parents", type: "pl", tip: "父母 (复数)" },
+        { w: "Cats", type: "pl", tip: "猫咪们 (复数)" },
+        { w: "Two dogs", type: "pl", tip: "两只狗 (复数)" },
+        { w: "Tom and Jerry", type: "pl", tip: "Tom和Jerry (两个人)" },
+        { w: "You and I", type: "pl", tip: "你和我 (复数)" },
+        { w: "The teachers", type: "pl", tip: "老师们 (复数)" },
+        { w: "My friends", type: "pl", tip: "朋友们 (复数)" },
+        { w: "Birds", type: "pl", tip: "鸟儿们 (复数)" },
+        { w: "The children", type: "pl", tip: "孩子们 (复数)" },
+        { w: "These pens", type: "pl", tip: "这些钢笔 (复数)" },
+        { w: "My eyes", type: "pl", tip: "我的眼睛 (复数)" },
+        { w: "The tigers", type: "pl", tip: "老虎们 (复数)" },
+        { w: "We all", type: "pl", tip: "我们大家 (复数)" }
+    ];
+
+    let phase = "normal"; 
+    let score = 0;
+    let wrongList = [];
+    let currentQ = null;
+    let canClick = true;
+    let qCount = 0;
+    const TOTAL_Q = 15; 
+
+    function startGame() {
+        document.getElementById('rulePage').style.display = 'none';
+        document.getElementById('gamePage').style.display = 'flex';
+        nextQuestion();
+    }
+
+    function getCorrect(v, sub) {
+        if (sub.type === "pl") return v.w;
+        if (v.t === 1) return v.w + "s";
+        if (v.t === 2) return v.w + "es";
+        if (v.t === 3) return v.w.slice(0, -1) + "ies";
+        if (v.t === 4) return v.w + "s";
+        if (v.t === 5) return "has";
+        return v.w + "s";
+    }
+
+    function generateOptions(v, sub, correctAns) {
+        let opts = new Set([correctAns]);
+        const w = v.w;
+        const dists = [
+            w, w+"s", w+"es", w.slice(0,-1)+"ies", "haves", w+"ing", w+"'s", w+"ed"
+        ];
+        
+        for (let d of dists) {
+            if (d !== correctAns && opts.size < 4) opts.add(d);
+        }
+        while (opts.size < 4) opts.add(w + "s" + Math.floor(Math.random()*9));
+        
+        return Array.from(opts).sort(() => Math.random() - 0.5);
+    }
+
+    function nextQuestion() {
+        document.getElementById('errorModal').style.display = 'none';
+        document.getElementById('correctToast').style.display = 'none';
+        canClick = true;
+
+        let v, sub;
+
+        if (phase === "review") {
+            if (wrongList.length === 0) {
+                showResult();
+                return;
+            }
+            document.getElementById('phaseBadge').innerText = `🔥 错题消灭战 (${wrongList.length})`;
+            document.getElementById('phaseBadge').classList.add('review');
+            document.body.style.backgroundColor = "#fff0f3";
+            v = wrongList[0];
+            const singSubs = subjects.filter(s => s.type === "sing");
+            sub = singSubs[Math.floor(Math.random() * singSubs.length)];
+        } else {
+            if (qCount >= TOTAL_Q) {
+                if (wrongList.length > 0) {
+                    phase = "review";
+                    alert(`第一轮结束！\nEvan还有 ${wrongList.length} 个词需要复习。\n进入【错题消灭】模式！`);
+                    nextQuestion();
+                    return;
+                } else {
+                    showResult();
+                    return;
+                }
+            }
+            qCount++;
+            v = verbs[Math.floor(Math.random() * verbs.length)];
+            // 30% 陷阱
+            if (Math.random() > 0.7) {
+                const trapSubs = subjects.filter(s => s.type === "pl");
+                sub = trapSubs[Math.floor(Math.random() * trapSubs.length)];
+            } else {
+                const singSubs = subjects.filter(s => s.type === "sing");
+                sub = singSubs[Math.floor(Math.random() * singSubs.length)];
+            }
+        }
+
+        currentQ = {v, sub};
+        
+        const subBox = document.getElementById('subBox');
+        subBox.innerText = sub.w;
+        subBox.className = sub.type === "pl" ? "subject-box trap" : "subject-box";
+        document.getElementById('verbBox').innerText = v.w;
+        document.getElementById('cnBox').innerText = v.m;
+
+        const correctAns = getCorrect(v, sub);
+        const options = generateOptions(v, sub, correctAns);
+        const grid = document.getElementById('optionsGrid');
+        grid.innerHTML = "";
+        
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = "opt-btn";
+            btn.innerText = opt;
+            btn.onclick = () => check(opt, btn);
+            grid.appendChild(btn);
+        });
+    }
+
+    function check(ans, btn) {
+        if (!canClick) return;
+        canClick = false;
+        
+        const correctAns = getCorrect(currentQ.v, currentQ.sub);
+        
+        if (ans === correctAns) {
+            btn.classList.add('correct-anim');
+            document.getElementById('correctToast').style.display = 'block';
+            if (phase === "normal") {
+                score += 10;
+                document.getElementById('scoreVal').innerText = score;
+            } else {
+                wrongList.shift();
+            }
+            setTimeout(nextQuestion, 1000);
+        } else {
+            btn.classList.add('wrong-anim');
+            if (phase === "normal") {
+                if (!wrongList.some(i => i.w === currentQ.v.w)) wrongList.push(currentQ.v);
+            } else {
+                wrongList.push(wrongList.shift());
+            }
+            setTimeout(() => showError(correctAns), 500);
+        }
+    }
+
+    function showError(correctAns) {
+        const modal = document.getElementById('errorModal');
+        const detail = document.getElementById('errDetail');
+        modal.style.display = 'flex';
+        
+        const v = currentQ.v;
+        const sub = currentQ.sub;
+        let msg = "";
+
+        if (sub.type === "pl") {
+            msg = `⚠️ <strong>这是陷阱！</strong><br>主语 <strong>${sub.w}</strong> (${sub.tip})。<br>不需要变身！<br>正确答案：<strong>${correctAns}</strong>`;
+        } else {
+            msg = `主语是单数，动词要变身！<br>`;
+            if (v.t === 1) msg += `这是普通动词，直接加 S。<br>正确写法：<strong>${correctAns}</strong>`;
+            if (v.t === 2) msg += `以 <strong>${v.w.slice(-1)}</strong> 结尾，要加 ES！<br>正确写法：<strong>${correctAns}</strong>`;
+            if (v.t === 3) msg += `辅音+Y，Y变i加es！<br>正确写法：<strong>${correctAns}</strong>`;
+            if (v.t === 4) msg += `元音+Y，直接加 S！<br>正确写法：<strong>${correctAns}</strong>`;
+            if (v.t === 5) msg += `Have 变成 Has！`;
+        }
+        detail.innerHTML = msg;
+    }
+
+    function showResult() {
+        document.getElementById('gamePage').style.display = 'none';
+        document.getElementById('resultPage').style.display = 'block';
+        document.body.style.backgroundColor = "#f8f9fa";
+        document.getElementById('finalScore').innerText = score;
+        
+        let msg = "";
+        if (score >= 140) msg = "🌟 完美！Evan 你是语法大师！";
+        else if (score >= 100) msg = "😎 真的很棒！";
+        else msg = "💪 别灰心！多练几次就能记住啦！";
+        document.getElementById('finalMsg').innerText = msg;
+    }
+</script>
+</body>
+</html>
